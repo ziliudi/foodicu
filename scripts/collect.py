@@ -34,7 +34,11 @@ FOOD_KEYWORDS = (
     "食品召回", "农药残留", "兽药残留", "非法添加", "校园食品",
     "食堂", "食品添加剂", "变质食品", "食品过期", "食品企业",
     "食品生产", "食品经营", "食源性疾病", "餐饮卫生", "食品安全事故",
-    "食品安全风险", "不合格食品", "食品安全问题"
+    "食品安全风险", "不合格食品", "食品安全问题",
+    "food safety", "food poisoning", "food recall", "foodborne",
+    "salmonella", "listeria", "e. coli", "contamination", "allergen",
+    "outbreak", "pathogen", "adulteration", "pesticide residue", "heavy metals",
+    "norovirus"
 )
 TOPIC_RULES = {
     "抽检与召回": ("抽检", "不合格", "召回", "检出", "监督检查"),
@@ -42,7 +46,11 @@ TOPIC_RULES = {
     "校园与集体供餐": ("校园", "学校食堂", "幼儿园", "集体供餐"),
     "餐饮与外卖": ("餐饮", "外卖", "后厨", "餐馆", "食堂"),
     "食源性疾病": ("食物中毒", "食源性疾病", "腹泻", "呕吐"),
-    "企业与产品": ("食品企业", "食品生产", "食品经营", "品牌", "产品")
+    "企业与产品": ("食品企业", "食品生产", "食品经营", "品牌", "产品"),
+    "召回与抽检": ("food recall", "recall", "testing", "contaminant"),
+    "污染与致病菌": ("contamination", "salmonella", "listeria", "e. coli", "norovirus", "pathogen"),
+    "食源性疾病": ("food poisoning", "foodborne", "outbreak"),
+    "过敏原与标签": ("allergen", "undeclared allergen")
 }
 ROBOTS_CACHE: dict[str, list[str] | None] = {}
 
@@ -123,8 +131,8 @@ def normalize_url(url: str) -> str:
 
 
 def classify_record(platform: str, title: str, summary: str) -> tuple[str, str, list[str]]:
-    text = f"{title} {summary}"
-    topics = [name for name, words in TOPIC_RULES.items() if any(word in text for word in words)]
+    text = f"{title} {summary}".lower()
+    topics = [name for name, words in TOPIC_RULES.items() if any(word.lower() in text for word in words)]
     if platform == "zhihu":
         return "analysis", "expert_or_community_analysis", topics
     if platform in ("weibo", "douyin"):
@@ -139,8 +147,8 @@ def make_record(source: dict, title: str, url: str, published: str = "",
     summary = re.sub(r"\s+", " ", summary or "").strip()
     if not title or urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
         return None
-    haystack = f"{title} {summary}"
-    if not any(word in haystack for word in FOOD_KEYWORDS):
+    haystack = f"{title} {summary}".lower()
+    if not any(word.lower() in haystack for word in FOOD_KEYWORDS):
         return None
 
     platform = source.get("platform", "traditional_news")
