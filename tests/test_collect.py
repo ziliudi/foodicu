@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import patch
 
-from scripts.collect import classify_record, make_record, normalize_url, parse_date
+from scripts.collect import classify_record, collect_html_links, make_record, normalize_url, parse_date
 
 
 class CollectorTests(unittest.TestCase):
@@ -27,6 +28,25 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(parse_date("2026-12-18T10:00:00+08:00"),
                          "2026-12-18T02:00:00+00:00")
         self.assertIsNone(parse_date("not-a-date"))
+
+    @patch("scripts.collect.get_html")
+    def test_homepage_link_collector_keeps_same_site_food_headlines_only(self, get_html):
+        get_html.return_value = """
+        <a href="/story/1">食品安全抽检发现不合格产品</a>
+        <a href="https://other.example/story">食品安全新闻</a>
+        <a href="/video/123">食品安全现场视频</a>
+        <a href="/story/2">天气预报</a>
+        """
+        source = {
+            "id": "cfsn",
+            "name": "中国食品安全网",
+            "platform": "traditional_news",
+            "url": "https://www.cfsn.cn/"
+        }
+        records = collect_html_links(source)
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["url"], "https://www.cfsn.cn/story/1")
+        self.assertEqual(records[0]["verification_status"], "unverified")
 
 
 if __name__ == "__main__":
