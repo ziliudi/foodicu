@@ -3,7 +3,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import incidents from "../../../data/incidents.json";
 
 const currentYear = new Date().getFullYear();
-const yearText = String(currentYear);
+const requestedYear = Number(Astro.url.searchParams.get('year'));
+const availableYears = [...new Set(incidents.map((incident) => Number(String(incident.first_reported_at || incident.updated_at || '').slice(0, 4))).filter((year) => Number.isInteger(year) && year >= 2000))].sort((a, b) => b - a);
+const selectedYear = Number.isInteger(requestedYear) && requestedYear >= 2000 && requestedYear <= currentYear + 1 ? requestedYear : currentYear;
+const yearText = String(selectedYear);
 const yearIncidents = incidents
   .filter((incident) => String(incident.first_reported_at || incident.updated_at || "").slice(0, 4) === yearText)
   .sort((a, b) => String(b.first_reported_at || "").localeCompare(String(a.first_reported_at || "")));
@@ -15,7 +18,7 @@ const featuredIds = new Set([
   "2026-fujian-zhangzhou-medicated-yangmei",
   "2026-shuanghui-lincomycin-pork"
 ]);
-const featuredIncidents = yearIncidents.filter((incident) => incident.featured || featuredIds.has(incident.id));
+const featuredIncidents = yearIncidents.filter((incident) => incident.featured || (selectedYear === 2026 && featuredIds.has(incident.id)));
 const monthlyGroups = Object.entries(yearIncidents.reduce((groups, incident) => {
   const date = String(incident.first_reported_at || incident.updated_at || "");
   const month = date.length >= 7 ? date.slice(5, 7) : "00";
@@ -26,7 +29,13 @@ const monthlyGroups = Object.entries(yearIncidents.reduce((groups, incident) => 
 ---
 <BaseLayout title="年度食品安全事件">
   <div class="eyebrow">Annual incident tracker</div>
-  <h1>{currentYear} 年食品安全事件</h1>
+  <h1>{selectedYear} 年食品安全事件</h1>
+  <form class="year-jump" action="/incidents/" method="get">
+    <label for="incident-year">输入年份</label>
+    <input id="incident-year" name="year" type="number" min="2000" max={currentYear + 1} value={selectedYear} required />
+    <button type="submit">跳转</button>
+    <span class="muted">已有档案年份：{availableYears.join("、")}</span>
+  </form>
   <p class="lede">按年度汇总重大食品安全事件。首页只呈现年度重点事件摘要；完整事件经过、报道链接、分析和后续进展按月份归档。</p>
 
   <section class="section">
@@ -41,12 +50,12 @@ const monthlyGroups = Object.entries(yearIncidents.reduce((groups, incident) => 
         <p class="location">涉及地区：{incident.location}</p>
         <p>{incident.summary}</p>
       </article>)}
-    </div> : <div class="empty">今年暂未收录重点事件。</div>}
+    </div> : <div class="empty">该年度暂未标记重点事件。</div>}
   </section>
 
   <section class="section archive-section" id="archive">
     <details class="year-archive">
-      <summary>查看更多｜按月份查看 {currentYear} 年全部事件 <span class="muted">（{yearIncidents.length} 条）</span></summary>
+      <summary>查看更多｜按月份查看 {selectedYear} 年全部事件 <span class="muted">（{yearIncidents.length} 条）</span></summary>
       {monthlyGroups.length ? <div class="month-list">
         {monthlyGroups.map(([month, monthIncidents]) => <details class="month-group">
           <summary>{month === "00" ? "日期待确认" : Number(month) + " 月"} <span class="muted">（{monthIncidents.length} 条事件）</span></summary>
@@ -72,12 +81,16 @@ const monthlyGroups = Object.entries(yearIncidents.reduce((groups, incident) => 
             </details>)}
           </div>
         </details>)}
-      </div> : <p class="muted archive-empty">今年还没有逐月事件记录。</p>}
+      </div> : <p class="muted archive-empty">该年度还没有逐月事件记录。</p>}
     </details>
   </section>
 </BaseLayout>
 
 <style>
+  .year-jump { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:22px 0 30px; }
+  .year-jump label { font-size:14px; font-weight:600; }
+  .year-jump input { width:112px; padding:9px 10px; border:1px solid #d8ddd5; border-radius:6px; font:inherit; }
+  .year-jump button { padding:9px 18px; border:0; border-radius:6px; background:#263c32; color:#fff; font:inherit; cursor:pointer; }
   .featured-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 34px; }
   .featured-item { padding:20px 0; border-top:1px solid #e3e5df; }
   .featured-item h3 { margin:9px 0 8px; font-size:19px; line-height:1.5; }
