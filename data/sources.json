@@ -104,6 +104,24 @@
       "feed_url": "https://www.chinanews.com.cn/rss/china.xml",
       "enabled": true,
       "notes": "中新网官方 RSS 目录列出的国内新闻频道。只保留食品安全关键词命中条目。"
+    },
+    {
+      "id": "cqn-home",
+      "name": "中国质量新闻网",
+      "platform": "traditional_news",
+      "kind": "html_links",
+      "url": "https://www.cqn.com.cn/",
+      "enabled": true,
+      "notes": "只读取公开首页同站新闻标题链接，按中文食品安全关键词筛选；遵守 robots.txt，不打开文章全文。"
+    },
+    {
+      "id": "cnfood-home",
+      "name": "中国食品报网",
+      "platform": "traditional_news",
+      "kind": "html_links",
+      "url": "https://www.cnfood.cn/",
+      "enabled": true,
+      "notes": "中国食品行业专业新闻网站。只读取公开首页同站新闻标题链接，按中文食品安全关键词筛选；遵守 robots.txt，不打开文章全文。"
     }
   ]
 }
