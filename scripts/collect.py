@@ -107,9 +107,20 @@ def allowed_by_robots(url: str) -> bool:
     if origin not in ROBOTS_CACHE:
         try:
             response = session.get(robots_url, timeout=TIMEOUT)
-            response.raise_for_status()
-            ROBOTS_CACHE[origin] = response.text.splitlines()
-        except requests.RequestException:
+            # RFC 9309: a genuinely unavailable robots.txt (4xx) permits
+            # access, while server/network errors mean the policy is unreachable.
+            # Keep explicit access-denied and rate-limit responses fail-closed.
+            if response.status_code in (401, 403, 429, 451):
+                print(f"[robots] {origin}: HTTP {response.status_code}; fail closed", file=sys.stderr)
+                ROBOTS_CACHE[origin] = None
+            elif 400 <= response.status_code < 500:
+                print(f"[robots] {origin}: HTTP {response.status_code}; no robots file, allowed by RFC 9309")
+                ROBOTS_CACHE[origin] = []
+            else:
+                response.raise_for_status()
+                ROBOTS_CACHE[origin] = response.text.splitlines()
+        except requests.RequestException as exc:
+            print(f"[robots] {origin}: could not retrieve robots.txt ({exc}); fail closed", file=sys.stderr)
             ROBOTS_CACHE[origin] = None
     lines = ROBOTS_CACHE[origin]
     if lines is None:
