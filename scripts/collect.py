@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Collect permitted public RSS/Atom feeds and configured HTML listing pages.
 
-This script deliberately does not automate login-only social platforms or bypass
-CAPTCHA, rate limits, robots rules, or other access controls.
+FOODICU stores source metadata and short excerpts, not copies of full pages.
+This collector never automates login-only platforms or bypasses access controls.
 """
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import json
 import re
 import sys
 import time
-import urllib.robotparser
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 import feedparser
 import requests
@@ -23,15 +23,28 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES_FILE = ROOT / "data" / "sources.json"
 NEWS_FILE = ROOT / "data" / "news.json"
-USER_AGENT = "FOODICU/0.1 (+https://github.com/ziliudi/foodicu; respectful public-interest index)"
+USER_AGENT = "FOODICU/0.2 (+https://github.com/ziliudi/foodicu; respectful public-interest index)"
 TIMEOUT = 20
 DELAY_SECONDS = 2
+MAX_ITEMS_PER_SOURCE = 100
+MAX_SUMMARY_LENGTH = 500
+TRACKING_PARAMS = {"spm", "from", "source", "ref", "fbclid", "gclid"}
 FOOD_KEYWORDS = (
     "食品安全", "食物中毒", "食品污染", "食品抽检", "抽检不合格",
     "食品召回", "农药残留", "兽药残留", "非法添加", "校园食品",
     "食堂", "食品添加剂", "变质食品", "食品过期", "食品企业",
-    "食品生产", "食品经营", "食源性疾病", "餐饮卫生"
+    "食品生产", "食品经营", "食源性疾病", "餐饮卫生", "食品安全事故",
+    "食品安全风险", "不合格食品", "食品安全问题"
 )
+TOPIC_RULES = {
+    "抽检与召回": ("抽检", "不合格", "召回", "检出", "监督检查"),
+    "污染与添加": ("污染", "农药残留", "兽药残留", "非法添加", "添加剂"),
+    "校园与集体供餐": ("校园", "学校食堂", "幼儿园", "集体供餐"),
+    "餐饮与外卖": ("餐饮", "外卖", "后厨", "餐馆", "食堂"),
+    "食源性疾病": ("食物中毒", "食源性疾病", "腹泻", "呕吐"),
+    "企业与产品": ("食品企业", "食品生产", "食品经营", "品牌", "产品")
+}
+ROBOTS_CACHE: dict[str, list[str] | None] = {}
 
 session = requests.Session()
 session.headers.update({"User-Agent": USER_AGENT})
@@ -41,18 +54,48 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def parse_date(value: str) -> str | None:
+    """Normalize common RSS date strings; preserve unknown values as null."""
+    if not value:
+        return None
+    try:
+        dt = parsedate_to_datetime(value)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).isoformat(timespec="seconds")
+    except (TypeError, ValueError, OverflowError):
+        pass
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).isoformat(timespec="seconds")
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
 def allowed_by_robots(url: str) -> bool:
-    parts = urlparse(url)
-    robots_url = f"{parts.scheme}://{parts.netloc}/robots.txt"
+    parts = urlsplit(url)
+    origin = f"{parts.scheme}://{parts.netloc}"
+    robots_url = f"{origin}/robots.txt"
+    if origin not in ROBOTS_CACHE:
+        try:
+            response = session.get(robots_url, timeout=TIMEOUT)
+            response.raise_for_status()
+            ROBOTS_CACHE[origin] = response.text.splitlines()
+        except requests.RequestException:
+            ROBOTS_CACHE[origin] = None
+    lines = ROBOTS_CACHE[origin]
+    if lines is None:
+        print(f"[skip] unable to verify robots.txt for {origin}", file=sys.stderr)
+        return False
+
+    # Use urllib's parser against the fetched text, while retaining our explicit UA.
+    import urllib.robotparser
     parser = urllib.robotparser.RobotFileParser()
     parser.set_url(robots_url)
-    try:
-        parser.read()
-        return parser.can_fetch(USER_AGENT, url)
-    except Exception:
-        # Fail closed when robots policy cannot be checked.
-        print(f"[skip] unable to verify robots.txt for {url}", file=sys.stderr)
-        return False
+    parser.parse(lines)
+    return parser.can_fetch(USER_AGENT, url)
 
 
 def get_html(url: str) -> str | None:
@@ -71,25 +114,37 @@ def get_html(url: str) -> str | None:
 
 
 def normalize_url(url: str) -> str:
-    return url.split("#", 1)[0].strip()
+    """Remove fragments and common tracking parameters without changing content URLs."""
+    parts = urlsplit((url or "").strip())
+    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
+             if key.lower() not in TRACKING_PARAMS and not key.lower().startswith("utm_")]
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path,
+                       urlencode(query, doseq=True), ""))
+
+
+def classify_record(platform: str, title: str, summary: str) -> tuple[str, str, list[str]]:
+    text = f"{title} {summary}"
+    topics = [name for name, words in TOPIC_RULES.items() if any(word in text for word in words)]
+    if platform == "zhihu":
+        return "analysis", "expert_or_community_analysis", topics
+    if platform in ("weibo", "douyin"):
+        return "social_post", "eyewitness_or_user_claim", topics
+    return "report", "newsroom_report", topics
 
 
 def make_record(source: dict, title: str, url: str, published: str = "",
                 summary: str = "", author: str = "") -> dict | None:
-    title = re.sub(r"\s+", " ", title or "").strip()
+    title = re.sub(r"\\s+", " ", title or "").strip()
     url = normalize_url(url)
-    summary = re.sub(r"\s+", " ", summary or "").strip()
-    if not title or not url.startswith(("http://", "https://")):
+    summary = re.sub(r"\\s+", " ", summary or "").strip()
+    if not title or urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
         return None
     haystack = f"{title} {summary}"
     if not any(word in haystack for word in FOOD_KEYWORDS):
         return None
 
     platform = source.get("platform", "traditional_news")
-    content_type = "analysis" if platform == "zhihu" else "report"
-    if platform in ("weibo", "douyin"):
-        content_type = "social_post"
-
+    content_type, evidence_type, topics = classify_record(platform, title, summary)
     stable = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
     return {
         "id": f"{source.get('id', 'source')}-{stable}",
@@ -99,10 +154,15 @@ def make_record(source: dict, title: str, url: str, published: str = "",
         "source_name": source.get("name"),
         "platform": platform,
         "content_type": content_type,
+        "evidence_type": evidence_type,
+        "verification_status": "unverified",
+        "topic_tags": topics,
+        "event_id": None,
+        "link_status": "unchecked",
         "author": author or None,
-        "published_at": published or None,
+        "published_at": parse_date(published),
         "discovered_at": now_iso(),
-        "summary": summary[:500] or None
+        "summary": summary[:MAX_SUMMARY_LENGTH] or None
     }
 
 
@@ -120,7 +180,7 @@ def collect_feed(source: dict) -> list[dict]:
         return []
 
     records = []
-    for entry in parsed.entries[:100]:
+    for entry in parsed.entries[:MAX_ITEMS_PER_SOURCE]:
         link = entry.get("link", "")
         title = entry.get("title", "")
         summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text(" ", strip=True)
@@ -145,7 +205,7 @@ def collect_html(source: dict) -> list[dict]:
         return []
     soup = BeautifulSoup(html, "html.parser")
     records = []
-    for item in soup.select(selectors["item"])[:100]:
+    for item in soup.select(selectors["item"])[:MAX_ITEMS_PER_SOURCE]:
         title_node = item.select_one(selectors["title"])
         link_node = item.select_one(selectors["link"])
         if not title_node or not link_node:
@@ -166,10 +226,20 @@ def collect_html(source: dict) -> list[dict]:
     return records
 
 
+def merge_record(old: dict, new: dict) -> dict:
+    """Preserve first discovery time and enrich only empty metadata fields."""
+    for key, value in new.items():
+        if key == "discovered_at":
+            continue
+        if old.get(key) in (None, "", [], {}) and value not in (None, "", [], {}):
+            old[key] = value
+    return old
+
+
 def main() -> None:
     config = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     existing = json.loads(NEWS_FILE.read_text(encoding="utf-8"))
-    by_url = {item.get("url"): item for item in existing if item.get("url")}
+    by_url = {normalize_url(item.get("url", "")): item for item in existing if item.get("url")}
     for source in config.get("sources", []):
         if not source.get("enabled"):
             continue
@@ -182,17 +252,17 @@ def main() -> None:
             print(f"[info] {source.get('id')}: adapter not enabled ({kind})")
             continue
         for item in found:
-            # Keep the earliest discovery record and enrich only missing fields.
             if item["url"] in by_url:
-                old = by_url[item["url"]]
-                for key, value in item.items():
-                    if not old.get(key) and value:
-                        old[key] = value
+                by_url[item["url"]] = merge_record(by_url[item["url"]], item)
             else:
                 by_url[item["url"]] = item
 
-    records = sorted(by_url.values(), key=lambda x: x.get("published_at") or x.get("discovered_at") or "", reverse=True)
-    NEWS_FILE.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    records = sorted(
+        by_url.values(),
+        key=lambda item: item.get("published_at") or item.get("discovered_at") or "",
+        reverse=True
+    )
+    NEWS_FILE.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(f"FOODICU: {len(records)} unique records in {NEWS_FILE}")
 
 
