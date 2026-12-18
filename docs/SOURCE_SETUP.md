@@ -5,25 +5,22 @@ FOODICU's approved information scope:
 - Weibo
 - Douyin
 - Traditional newsroom websites
-- Zhihu, for deeper analysis
+- Zhihu, as a separate analysis stream
 
-Excluded by project decision:
+Excluded: Xiaohongshu, Bilibili, WeChat Official Accounts and Kuaishou.
 
-- Xiaohongshu
-- Bilibili
-- WeChat Official Accounts
-- Kuaishou
+## Collector behavior
 
-## Current collector support
+The collector currently supports:
 
-The first collector supports:
+1. RSS/Atom feeds provided by a source.
+2. Public HTML listing pages with verified CSS selectors.
 
-1. RSS/Atom feeds where a source provides one.
-2. Public HTML listing pages with stable selectors, where robots.txt and the site's terms permit collection.
+Before enabling any source, verify its current terms, robots.txt policy, and page structure. The collector fails closed if it cannot retrieve robots.txt. It uses a descriptive User-Agent, a request timeout, a per-origin robots cache, a delay between content requests, and a per-source item limit.
 
-To enable a source, edit `data/sources.json`.
+It stores only the source title, original URL, source metadata, publication/discovery timestamps, a short excerpt, editorial evidence labels and lightweight topic tags. It does not mirror full pages or download media.
 
-For an RSS source:
+## Configure an RSS source
 
 ```json
 {
@@ -36,7 +33,7 @@ For an RSS source:
 }
 ```
 
-For an HTML listing page, configure CSS selectors:
+## Configure an HTML listing
 
 ```json
 {
@@ -56,35 +53,26 @@ For an HTML listing page, configure CSS selectors:
 }
 ```
 
-Selectors above are illustrative. Verify the real page structure before enabling a source.
+The selectors above are illustrative, not verified selectors for any real site. Do not enable a source until its actual listing markup has been checked.
 
-## Weibo and Douyin
+## Editorial evidence labels
 
-These platforms are priority first-hand sources, but their pages and search interfaces may require login, may restrict automated access, and can change frequently. FOODICU will not bypass login, CAPTCHA, rate limits or anti-bot controls.
+Records are explicitly labeled by source type:
 
-Implement these integrations only through official/authorized APIs or a data provider whose license permits the intended use. Until then, keep the connectors disabled rather than pretending the collector can reliably retrieve platform content.
+- `eyewitness_or_user_claim`: social-media posts; allegations are not confirmed facts.
+- `newsroom_report`: traditional newsroom reporting.
+- `expert_or_community_analysis`: Zhihu analysis and discussion, not official confirmation.
 
-## Zhihu
+Every newly collected record starts with `verification_status: "unverified"`. Topic tags are rule-based hints, not conclusions. Event association is left empty until a later review or clustering step. Link status starts as `unchecked`; the collector does not probe every article URL.
 
-Zhihu is a discovery stream for long-form analysis and professional discussion. Store it with `platform: "zhihu"` and `content_type: "analysis"`. Do not treat an answer or opinion as official confirmation.
+## Weibo, Douyin and Zhihu
 
-## Editorial labels
+These platforms remain disabled until an official/authorized API or a data provider with an appropriate license is available. FOODICU will not bypass login, CAPTCHA, rate limits or anti-bot controls.
 
-Keep these categories distinct in future event records:
-
-- eyewitness_or_user_claim
-- newsroom_report
-- official_statement
-- company_response
-- expert_or_community_analysis
-
-A high engagement count is not proof of accuracy or severity.
-
-## Run locally
+## Run and test locally
 
 ```bash
 python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 python scripts/collect.py
 ```
-
-The collector checks robots.txt before fetching configured URLs, uses a descriptive User-Agent, applies a delay, and stores only a title, URL, source metadata, publication time and short summary. Review each source's terms and copyright conditions before enabling it.
