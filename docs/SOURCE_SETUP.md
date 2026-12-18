@@ -4,29 +4,21 @@ FOODICU monitors four approved information categories: Weibo, Douyin, traditiona
 
 ## Currently configured sources
 
-- **China Food Safety Network (中国食品安全网):** public homepage headline links. The collector reads the homepage listing only, keeps same-site links whose visible headline matches food-safety keywords, and does not open or archive article pages.
-- **China News Service (中国新闻网):** its published Life and Society RSS feeds. These are broad feeds; FOODICU retains only keyword-matching entries.
-- **Weibo, Douyin and Zhihu:** disabled pending an official/authorized API or appropriately licensed provider. No login/CAPTCHA bypass or unauthorized scraping is used.
+- **China News Service (中国新闻网):** published Life and Society RSS feeds. These are broad feeds; FOODICU keeps only food-safety keyword matches.
+- **Food Safety News:** specialist English-language food-safety newsroom RSS.
+- **Food Safety Magazine:** specialist English-language food-safety publication RSS.
+- **China Food Safety Network (中国食品安全网):** temporarily disabled because the scheduled runner could not verify its robots.txt. Re-enable only after access permission can be verified.
+- **Weibo, Douyin and Zhihu:** disabled pending an official/authorized API or appropriately licensed provider. No login/CAPTCHA bypass or unauthorized scraping.
 
-The live collector checks each source's robots.txt before requesting its feed or listing page. If robots.txt cannot be retrieved or disallows the request, that source is skipped. A source being enabled in data/sources.json does not override this runtime check.
+The live collector checks each enabled source's robots.txt before requesting its feed or listing page. If robots.txt cannot be retrieved or disallows the request, that source is skipped. A source being enabled in data/sources.json does not override this runtime check.
 
 ## Collector behavior
 
 - Supports RSS/Atom, configured public HTML listings, and same-site headline links from a public homepage.
 - Stores titles, original URLs, source identity, publication/discovery timestamps, short summaries where provided, evidence labels and topic tags.
+- Uses Chinese and English food-safety keywords.
 - Does not mirror full pages, fetch linked article pages, download or store images/media, or process videos.
 - Uses a descriptive User-Agent, request timeout, robots cache, request delay and per-source item limit.
-
-## Configure an RSS source
-
-    {
-      "id": "example-news",
-      "name": "Example News",
-      "platform": "traditional_news",
-      "kind": "rss",
-      "feed_url": "https://example.org/feed.xml",
-      "enabled": true
-    }
 
 ## Editorial evidence labels
 
