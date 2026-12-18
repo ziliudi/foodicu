@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from scripts.collect import classify_record, collect_html_links, make_record, normalize_url, parse_date
+from scripts.collect import classify_record, collect_html_links, is_food_safety_item, make_record, normalize_url, parse_date
 
 
 class CollectorTests(unittest.TestCase):
@@ -28,6 +28,14 @@ class CollectorTests(unittest.TestCase):
         general = {"id": "chinanews-life", "platform": "traditional_news"}
         self.assertIsNotNone(make_record(specialist, "食品产业质量观察", "https://example.com/a"))
         self.assertIsNone(make_record(general, "食品产业质量观察", "https://example.com/b"))
+
+    def test_general_rss_accepts_food_subject_plus_risk_signal(self):
+        source = {"id": "chinanews-life", "platform": "traditional_news"}
+        self.assertTrue(is_food_safety_item(source, "市场监管部门公布食品抽检结果", ""))
+        self.assertTrue(is_food_safety_item(source, "学校食堂开展专项检查", "发现食品安全隐患"))
+        self.assertTrue(is_food_safety_item(source, "肉制品检出兽药残留", ""))
+        self.assertFalse(is_food_safety_item(source, "食品产业发展论坛举行", ""))
+        self.assertFalse(is_food_safety_item(source, "暴雨天气预警", ""))
 
     def test_platform_evidence_labels_are_distinct(self):
         self.assertEqual(classify_record("zhihu", "食品安全分析", "")[:2],
