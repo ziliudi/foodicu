@@ -39,8 +39,27 @@ FOOD_KEYWORDS = (
     "黄曲霉毒素", "大肠杆菌", "沙门氏菌", "李斯特菌", "诺如病毒",
     "致病菌", "食品标签", "保质期", "过期食品", "冷链食品",
     "农产品质量安全", "食用农产品", "餐饮服务食品安全", "食品生产许可",
-    "食品经营许可", "食品安全事故", "食品安全事件"
+    "食品经营许可", "食品安全事故", "食品安全事件", "食安"
 )
+FOOD_SUBJECT_RE = re.compile(
+    r"食品|食用农产品|农产品|餐饮|校园餐|学校食堂|乳制品|奶制品|肉制品|"
+    r"水产品|粮油|保健食品|婴幼儿配方|食用油|饮料|酒类"
+)
+FOOD_RISK_RE = re.compile(
+    r"安全|抽检|不合格|召回|通报|检出|超标|残留|污染|中毒|风险|违法|处罚|"
+    r"查处|整治|检查|监管|过期|变质|标签|添加剂|致病菌|细菌|毒素|投诉|"
+    r"调查|事故|问题|不符合|不达标|下架|封存|销毁|专项|隐患|卫生|违规"
+)
+
+def is_food_safety_item(source: dict, title: str, summary: str) -> bool:
+    text = f"{title} {summary}".strip()
+    if any(word in text for word in FOOD_KEYWORDS):
+        return True
+    # Dedicated food-safety publications can use broad food-industry headlines.
+    if source.get("id") in {"cqn-home", "cnfood-home", "cfsn-home"}:
+        return bool(FOOD_SUBJECT_RE.search(text))
+    # General news feeds need both a food-related subject and a risk/regulatory signal.
+    return bool(FOOD_SUBJECT_RE.search(text) and FOOD_RISK_RE.search(text))
 TOPIC_RULES = {
     "抽检与召回": ("抽检", "不合格", "召回", "检出", "监督检查"),
     "污染与添加": ("污染", "农药残留", "兽药残留", "非法添加", "添加剂"),
@@ -147,13 +166,7 @@ def make_record(source: dict, title: str, url: str, published: str = "",
     summary = re.sub(r"\s+", " ", summary or "").strip()
     if not title or urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
         return None
-    haystack = f"{title} {summary}".lower()
-    matched = any(word.lower() in haystack for word in FOOD_KEYWORDS)
-    # Dedicated food/quality news outlets can use the broader "食品" headline term;
-    # general news feeds retain the narrower keyword filter to avoid noise.
-    if source.get("id") in {"cqn-home", "cnfood-home"} and "食品" in haystack:
-        matched = True
-    if not matched:
+    if not is_food_safety_item(source, title, summary):
         return None
 
     platform = source.get("platform", "traditional_news")
@@ -194,15 +207,25 @@ def collect_feed(source: dict) -> list[dict]:
         return []
 
     records = []
-    for entry in parsed.entries[:MAX_ITEMS_PER_SOURCE]:
+    unmatched_titles = []
+    entries = parsed.entries[:MAX_ITEMS_PER_SOURCE]
+    for entry in entries:
         link = entry.get("link", "")
         title = entry.get("title", "")
-        summary = BeautifulSoup(entry.get("summary", ""), "html.parser").get_text(" ", strip=True)
+        raw_summary = entry.get("summary") or entry.get("description") or ""
+        if not raw_summary and entry.get("content"):
+            raw_summary = " ".join(part.get("value", "") for part in entry.get("content", []))
+        summary = BeautifulSoup(raw_summary, "html.parser").get_text(" ", strip=True)
         published = entry.get("published") or entry.get("updated") or ""
         author = entry.get("author", "")
         record = make_record(source, title, link, published, summary, author)
         if record:
             records.append(record)
+        elif title and len(unmatched_titles) < 5:
+            unmatched_titles.append(re.sub(r"\\s+", " ", title).strip()[:100])
+    print(f"[match] {source.get('id')}: {len(records)}/{len(entries)} food-safety records")
+    if not records and unmatched_titles:
+        print(f"[diagnostic] {source.get('id')} unmatched title samples: " + " | ".join(unmatched_titles))
     time.sleep(DELAY_SECONDS)
     return records
 
