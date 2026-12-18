@@ -226,6 +226,40 @@ def collect_html(source: dict) -> list[dict]:
     return records
 
 
+def collect_html_links(source: dict) -> list[dict]:
+    """Index food-safety headline links from a public homepage, without opening articles."""
+    listing_url = source.get("url", "")
+    html = get_html(listing_url)
+    if not html:
+        return []
+
+    listing_host = (urlsplit(listing_url).hostname or "").lower()
+    soup = BeautifulSoup(html, "html.parser")
+    records = []
+    seen = set()
+    for anchor in soup.select("a[href]"):
+        href = anchor.get("href", "").strip()
+        title = anchor.get_text(" ", strip=True)
+        if not href or not title:
+            continue
+        target = normalize_url(urljoin(listing_url, href))
+        parts = urlsplit(target)
+        if parts.scheme not in ("http", "https") or (parts.hostname or "").lower() != listing_host:
+            continue
+        path_lower = parts.path.lower()
+        if any(token in path_lower for token in ("/video", "/videos", "/live")):
+            continue
+        if path_lower.endswith((".mp4", ".mov", ".m3u8", ".avi", ".webm")) or target in seen:
+            continue
+        seen.add(target)
+        record = make_record(source, title, target)
+        if record:
+            records.append(record)
+            if len(records) >= MAX_ITEMS_PER_SOURCE:
+                break
+    return records
+
+
 def merge_record(old: dict, new: dict) -> dict:
     """Preserve first discovery time and enrich only empty metadata fields."""
     for key, value in new.items():
@@ -248,6 +282,8 @@ def main() -> None:
             found = collect_feed(source)
         elif kind == "html":
             found = collect_html(source)
+        elif kind == "html_links":
+            found = collect_html_links(source)
         else:
             print(f"[info] {source.get('id')}: adapter not enabled ({kind})")
             continue
