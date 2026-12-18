@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import incidents from "../../../data/incidents.json";
+---
+<BaseLayout title="事件">
+  <div class="eyebrow">Incident tracker</div>
+  <h1>事件记录</h1>
+  <p class="lede">按事件整理来自微博、抖音、传统新闻媒体及官方渠道的信息。网络爆料与已核实结论分开呈现。</p>
+  <section class="section">
+    {incidents.length ? incidents.map((incident) => <article class="story">
+      <div class="meta"><span>{incident.status || "持续关注"}</span><span>{incident.updated_at || ""}</span></div>
+      <h3>{incident.title}</h3>
+      <p>{incident.summary}</p>
+    </article>) : <div class="empty">目前还没有建立事件词条。事件关联功能将在下一阶段加入。</div>}
+  </section>
+</BaseLayout>
