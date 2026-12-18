@@ -102,7 +102,7 @@ const featuredIds = new Set([
   const currentYear = String(new Date().getFullYear());
 
   function showYear(rawYear: string | null) {
-    const requested = rawYear && /^\\d{4}$/.test(rawYear) ? rawYear : currentYear;
+    const requested = rawYear && /^\d{4}$/.test(rawYear) ? rawYear : currentYear;
     const matching = available.has(requested);
     views.forEach((view) => { view.hidden = view.dataset.year !== requested; });
     if (unavailable) unavailable.hidden = matching;
@@ -117,7 +117,7 @@ const featuredIds = new Set([
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const input = form.querySelector<HTMLInputElement>('input[name="year"]');
-      if (!input || !/^\\d{4}$/.test(input.value)) return;
+      if (!input || !/^\d{4}$/.test(input.value)) return;
       const url = new URL(window.location.href);
       url.searchParams.set("year", input.value);
       window.history.pushState({}, "", url);
