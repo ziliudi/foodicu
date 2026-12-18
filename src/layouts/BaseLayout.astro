@@ -1,0 +1,34 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = "FOODICU", description = "食品安全信息监测与事件记录" } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} · FOODICU</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">FOODICU<span>.</span></a>
+      <nav>
+        <a href="/">新闻</a>
+        <a href="/incidents/">事件</a>
+        <a href="/analysis/">深度分析</a>
+        <a href="/about/">关于</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer class="site-footer">
+      <span>FOODICU — 食品安全信息观察</span>
+      <span>记录来源，区分事实与观点。</span>
+    </footer>
+  </body>
+</html>
