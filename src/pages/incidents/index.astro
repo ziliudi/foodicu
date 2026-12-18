@@ -12,9 +12,10 @@ const featuredIds = new Set([
   "2026-harbin-diseased-pigs",
   "2026-hebei-formaldehyde-cabbage",
   "2026-sulfur-bamboo-shoots",
-  "2026-fujian-zhangzhou-medicated-yangmei"
+  "2026-fujian-zhangzhou-medicated-yangmei",
+  "2026-shuanghui-lincomycin-pork"
 ]);
-const featuredIncidents = yearIncidents.filter((incident) => featuredIds.has(incident.id));
+const featuredIncidents = yearIncidents.filter((incident) => incident.featured || featuredIds.has(incident.id));
 const monthlyGroups = Object.entries(yearIncidents.reduce((groups, incident) => {
   const date = String(incident.first_reported_at || incident.updated_at || "");
   const month = date.length >= 7 ? date.slice(5, 7) : "00";
