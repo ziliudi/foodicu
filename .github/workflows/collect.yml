@@ -1,4 +1,5 @@
 name: Collect FOODICU sources
+# Public-source collection, with runtime robots.txt enforcement.
 
 on:
   push:
