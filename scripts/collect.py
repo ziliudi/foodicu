@@ -134,9 +134,9 @@ def classify_record(platform: str, title: str, summary: str) -> tuple[str, str, 
 
 def make_record(source: dict, title: str, url: str, published: str = "",
                 summary: str = "", author: str = "") -> dict | None:
-    title = re.sub(r"\\s+", " ", title or "").strip()
+    title = re.sub(r"\s+", " ", title or "").strip()
     url = normalize_url(url)
-    summary = re.sub(r"\\s+", " ", summary or "").strip()
+    summary = re.sub(r"\s+", " ", summary or "").strip()
     if not title or urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
         return None
     haystack = f"{title} {summary}"
@@ -262,7 +262,7 @@ def main() -> None:
         key=lambda item: item.get("published_at") or item.get("discovered_at") or "",
         reverse=True
     )
-    NEWS_FILE.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    NEWS_FILE.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"FOODICU: {len(records)} unique records in {NEWS_FILE}")
 
 
