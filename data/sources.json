@@ -122,6 +122,60 @@
       "url": "https://www.cnfood.cn/",
       "enabled": true,
       "notes": "中国食品行业专业新闻网站。只读取公开首页同站新闻标题链接，按中文食品安全关键词筛选；遵守 robots.txt，不打开文章全文。"
+    },
+    {
+      "id": "rsshub-thepaper",
+      "name": "澎湃新闻·首页头条（RSSHub）",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/thepaper/featured",
+      "enabled": true,
+      "notes": "RSSHub 公开路由；仅筛选中文食品安全相关标题与摘要。"
+    },
+    {
+      "id": "rsshub-bjnews",
+      "name": "新京报·实时新闻（RSSHub）",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/bjnews/realtime",
+      "enabled": true,
+      "notes": "RSSHub 公开路由；仅筛选中文食品安全相关标题与摘要。"
+    },
+    {
+      "id": "rsshub-chinanews",
+      "name": "中国新闻网·最新（RSSHub）",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/chinanews",
+      "enabled": true,
+      "notes": "RSSHub 路由作为中新网官方 RSS 的补充，按食品安全规则筛选并去重。"
+    },
+    {
+      "id": "rsshub-weibo-hot",
+      "name": "微博热搜文字摘要（RSSHub）",
+      "platform": "weibo",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/weibo/search/hot/fulltext",
+      "enabled": true,
+      "notes": "只取热搜文字和摘要，不取图片或视频；RSSHub 文档说明摘要不含图片视频。受微博反爬与 RSSHub 实例可用性影响。"
+    },
+    {
+      "id": "rsshub-douyin-hot",
+      "name": "抖音热榜文字线索（RSSHub）",
+      "platform": "douyin",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/douyin/hot",
+      "enabled": true,
+      "notes": "仅尝试读取热榜标题、摘要和原始链接元数据；禁止下载、存储、解析、播放或 OCR 视频。该路由可用性需运行验证，失败时不绕过平台限制。"
+    },
+    {
+      "id": "rsshub-zhihu-hot",
+      "name": "知乎热榜（RSSHub）",
+      "platform": "zhihu",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/zhihu/hotlist",
+      "enabled": true,
+      "notes": "知乎热榜作为社区讨论线索，独立标记为分析内容，不作为事实确认。知乎反爬严格，公共实例可能失效。"
     }
   ]
 }
