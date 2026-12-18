@@ -1,0 +1,54 @@
+{
+  "policy": {
+    "include_platforms": ["weibo", "douyin", "traditional_news", "zhihu"],
+    "exclude_platforms": ["xiaohongshu", "bilibili", "wechat_official_accounts", "kuaishou"],
+    "note": "Weibo and Douyin integrations must use permitted public access or authorized APIs. Zhihu is for deeper analysis, not automatic fact confirmation."
+  },
+  "sources": [
+    {
+      "id": "samr-news",
+      "name": "国家市场监督管理总局",
+      "platform": "government",
+      "kind": "html",
+      "url": "https://www.samr.gov.cn/",
+      "enabled": false,
+      "notes": "Configure a specific public news/announcement listing page and selectors after validating its current structure."
+    },
+    {
+      "id": "cfsn",
+      "name": "中国食品安全网",
+      "platform": "traditional_news",
+      "kind": "html",
+      "url": "https://www.cfsn.cn/",
+      "enabled": false,
+      "notes": "Configure a specific listing page and selectors after validating its current structure."
+    },
+    {
+      "id": "weibo",
+      "name": "微博",
+      "platform": "weibo",
+      "kind": "manual_or_authorized_api",
+      "url": "https://weibo.com/",
+      "enabled": false,
+      "notes": "No login/CAPTCHA bypass. Add an authorized API or permitted public data provider before enabling automated collection."
+    },
+    {
+      "id": "douyin",
+      "name": "抖音",
+      "platform": "douyin",
+      "kind": "manual_or_authorized_api",
+      "url": "https://www.douyin.com/",
+      "enabled": false,
+      "notes": "No login/CAPTCHA bypass. Add an authorized API or permitted public data provider before enabling automated collection."
+    },
+    {
+      "id": "zhihu",
+      "name": "知乎",
+      "platform": "zhihu",
+      "kind": "manual_or_authorized_api",
+      "url": "https://www.zhihu.com/",
+      "enabled": false,
+      "notes": "Use for analysis and perspectives; label claims as opinions unless independently verified."
+    }
+  ]
+}
