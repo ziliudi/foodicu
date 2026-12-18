@@ -23,9 +23,11 @@ We intentionally do **not** collect Xiaohongshu, Bilibili, WeChat Official Accou
 
 ## Current automatic sources
 
-- China Food Safety Network public homepage headline links.
 - China News Service Life and Society RSS feeds.
-- All sources are checked against robots.txt at runtime. A source is skipped if permission cannot be verified.
+- Food Safety News RSS.
+- Food Safety Magazine RSS.
+- China Food Safety Network is listed but temporarily disabled because the scheduled runner cannot verify its robots.txt; it will only be re-enabled when access permission can be verified.
+- All enabled sources are checked against robots.txt at runtime. A source is skipped if permission cannot be verified.
 - Weibo, Douyin and Zhihu adapters remain disabled until permitted API/provider access is available.
 
 ## Stack
