@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from scripts.collect import classify_record, collect_html_links, is_food_safety_item, make_record, normalize_url, parse_date
+from scripts.collect import ROBOTS_CACHE, allowed_by_robots, classify_record, collect_html_links, is_food_safety_item, make_record, normalize_url, parse_date
 
 
 class CollectorTests(unittest.TestCase):
@@ -45,6 +45,31 @@ class CollectorTests(unittest.TestCase):
                          ("social_post", "eyewitness_or_user_claim"))
         self.assertEqual(classify_record("traditional_news", "食品安全报道", "")[:2],
                          ("report", "newsroom_report"))
+
+
+    @patch("scripts.collect.session.get")
+    def test_robots_404_means_no_policy_and_is_allowed(self, get):
+        class Response:
+            status_code = 404
+            text = "not found"
+            def raise_for_status(self):
+                return None
+        get.return_value = Response()
+        ROBOTS_CACHE.clear()
+        self.assertTrue(allowed_by_robots("https://rsshub.app/example/feed"))
+        ROBOTS_CACHE.clear()
+
+    @patch("scripts.collect.session.get")
+    def test_robots_403_fails_closed(self, get):
+        class Response:
+            status_code = 403
+            text = "forbidden"
+            def raise_for_status(self):
+                return None
+        get.return_value = Response()
+        ROBOTS_CACHE.clear()
+        self.assertFalse(allowed_by_robots("https://blocked.example/feed"))
+        ROBOTS_CACHE.clear()
 
     def test_date_is_normalized(self):
         self.assertEqual(parse_date("2026-12-18T10:00:00+08:00"),
