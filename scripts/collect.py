@@ -55,7 +55,7 @@ def is_food_safety_item(source: dict, title: str, summary: str) -> bool:
     if any(word in text for word in FOOD_KEYWORDS):
         return True
     # Dedicated food-safety publications can use broad food-industry headlines.
-    if source.get("id") in {"cqn-home", "cnfood-home", "cfsn-home"}:
+    if source.get("id") in {"cqn-home", "cnfood-home", "cfsn-home", "cfnews-food-safety"}:
         return bool(FOOD_SUBJECT_RE.search(text))
     # General news feeds need both a food-related subject and a risk/regulatory signal.
     return bool(FOOD_SUBJECT_RE.search(text) and FOOD_RISK_RE.search(text))
