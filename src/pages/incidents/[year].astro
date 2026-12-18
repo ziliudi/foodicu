@@ -3,9 +3,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import YearArchive from "../../components/YearArchive.astro";
 import incidents from "../../../data/incidents.json";
 const currentYear = new Date().getFullYear();
-const availableYears = [...new Set(incidents.map((item) => Number(String(item.first_reported_at || item.updated_at || "").slice(0,4))).filter((year) => Number.isInteger(year) && year >= 2000))].sort((a,b) => b-a);
-const renderYears = [...new Set([currentYear, ...availableYears])].sort((a,b) => b-a);
 export function getStaticPaths() {
+  const availableYears = [...new Set(incidents.map((item) => Number(String(item.first_reported_at || item.updated_at || "").slice(0,4))).filter((year) => Number.isInteger(year) && year >= 2000))].sort((a,b) => b-a);
+  const renderYears = [...new Set([new Date().getFullYear(), ...availableYears])].sort((a,b) => b-a);
   return renderYears.map((year) => ({ params: { year: String(year) }, props: { year } }));
 }
 const { year } = Astro.props;
