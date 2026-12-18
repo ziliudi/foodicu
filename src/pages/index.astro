@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import news from "../../data/news.json";
+const items = [...news].sort((a, b) => (b.published_at || "").localeCompare(a.published_at || ""));
+---
+<BaseLayout title="食品安全新闻" description="微博、抖音、传统新闻媒体的食品安全信息，以及知乎深度分析索引。">
+  <section class="hero">
+    <div class="eyebrow">Food safety information watch</div>
+    <h1>食品安全，<br />持续观察。</h1>
+    <p class="lede">追踪微博、抖音与传统新闻媒体中的食品安全信息，并从知乎发掘深度讨论。把分散的线索整理成可追溯的事件脉络。</p>
+  </section>
+  <section class="section">
+    <div class="section-head">
+      <h2>最新信息</h2>
+      <span class="muted">{items.length} 条记录</span>
+    </div>
+    {items.length ? <div class="card-list">
+      {items.slice(0, 30).map((item) => <article class="story">
+        <div class="meta">
+          <span>{item.source_name || item.source || "来源待核"}</span>
+          <span>{item.published_at || "时间未知"}</span>
+          <span class="tag">{item.content_type || "报道"}</span>
+        </div>
+        <h3><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a></h3>
+        {item.summary && <p>{item.summary}</p>}
+      </article>)}
+    </div> : <div class="empty">采集器尚未导入新闻。完成来源配置并运行 scripts/collect.py 后，记录会显示在这里。</div>}
+  </section>
+  <section class="section grid">
+    <div>
+      <div class="eyebrow">Incidents</div>
+      <h2>事件脉络</h2>
+      <p class="muted">将社交媒体线索、媒体报道和官方信息按事件关联。</p>
+      <a href="/incidents/">浏览事件 →</a>
+    </div>
+    <div>
+      <div class="eyebrow">Zhihu research</div>
+      <h2>深度分析</h2>
+      <p class="muted">发现知乎上的专业讨论与不同观点，并明确标注其分析属性。</p>
+      <a href="/analysis/">浏览分析 →</a>
+    </div>
+  </section>
+</BaseLayout>
