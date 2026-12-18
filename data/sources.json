@@ -221,6 +221,24 @@
       "feed_url": "https://rsshub.app/ccfa/33",
       "enabled": true,
       "notes": "RSSHub 官方路由文档标记测试通过；行业政策、报告和标准线索。按食品安全规则筛选。"
+    },
+    {
+      "id": "cfnews-home",
+      "name": "中国食品新闻网·首页",
+      "platform": "traditional_news",
+      "kind": "html_links",
+      "url": "https://www.cfnews.com.cn/",
+      "enabled": true,
+      "notes": "《中国食品工业》主办的中文食品行业新闻网站；仅读取公开首页同站标题链接，不打开全文。"
+    },
+    {
+      "id": "cfnews-food-safety",
+      "name": "中国食品新闻网·食安栏目",
+      "platform": "traditional_news",
+      "kind": "html_links",
+      "url": "https://www.cfnews.com.cn/diyixianchang.html",
+      "enabled": true,
+      "notes": "网站独立食安栏目；只采集公开标题链接，不打开全文。"
     }
   ]
 }
