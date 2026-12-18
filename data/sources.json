@@ -1,7 +1,17 @@
 {
   "policy": {
-    "include_platforms": ["weibo", "douyin", "traditional_news", "zhihu"],
-    "exclude_platforms": ["xiaohongshu", "bilibili", "wechat_official_accounts", "kuaishou"],
+    "include_platforms": [
+      "weibo",
+      "douyin",
+      "traditional_news",
+      "zhihu"
+    ],
+    "exclude_platforms": [
+      "xiaohongshu",
+      "bilibili",
+      "wechat_official_accounts",
+      "kuaishou"
+    ],
     "note": "Only Weibo, Douyin and traditional newsroom content are monitored as reporting streams. Zhihu is a separate deep-analysis stream, not automatic fact confirmation. No video collection, download, storage, playback, parsing or OCR."
   },
   "sources": [
@@ -11,8 +21,8 @@
       "platform": "traditional_news",
       "kind": "html_links",
       "url": "https://www.cfsn.cn/",
-      "enabled": true,
-      "notes": "Public homepage headline links only. The collector checks robots.txt at runtime and fails closed if access is disallowed or robots.txt cannot be verified. Only food-safety keyword matches are retained."
+      "enabled": false,
+      "notes": "Temporarily disabled: robots.txt could not be retrieved by the scheduled runner, so the fail-closed collector skips this source. Re-enable only after the publisher's access policy can be verified."
     },
     {
       "id": "chinanews-life",
@@ -58,6 +68,24 @@
       "url": "https://www.zhihu.com/",
       "enabled": false,
       "notes": "Awaiting an authorized API or appropriately licensed provider. Keep analysis distinct from factual reporting."
+    },
+    {
+      "id": "food-safety-news",
+      "name": "Food Safety News",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://www.foodsafetynews.com/feed/",
+      "enabled": true,
+      "notes": "Specialist food-safety newsroom RSS feed. Runtime robots.txt check applies; English food-safety keyword matching enabled."
+    },
+    {
+      "id": "food-safety-magazine",
+      "name": "Food Safety Magazine",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://www.food-safety.com/rss/articles",
+      "enabled": true,
+      "notes": "Specialist food-safety publication RSS feed. Runtime robots.txt check applies; English food-safety keyword matching enabled."
     }
   ]
 }
