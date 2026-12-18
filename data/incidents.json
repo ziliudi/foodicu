@@ -49,11 +49,6 @@
         "type": "跟进报道",
         "title": "南方周末/界面等媒体关于事件调查与企业回应的报道汇总线索",
         "url": "https://www.scmp.com/news/china/politics/article/3378327/chinas-food-safety-under-fire-after-diseased-pork-reportedly-clears-checks"
-      },
-      {
-        "type": "事件分析",
-        "title": "FOODICU分析：屠宰检疫、证章管理与跨省批次追溯是关键",
-        "url": "#analysis-harbin"
       }
     ]
   },
@@ -105,11 +100,6 @@
         "type": "案件进展",
         "title": "新浪财经转载：甲醛白菜等18起涉食品安全重大犯罪案件挂牌督办",
         "url": "https://finance.sina.com.cn/roll/2026-11-12/doc-iniynppc3790183.shtml"
-      },
-      {
-        "type": "事件分析",
-        "title": "FOODICU分析：非法保鲜处理、批次追溯与跨区域流通监管",
-        "url": "#analysis-cabbage"
       }
     ]
   },
@@ -158,11 +148,6 @@
         "type": "案件进展",
         "title": "最高人民法院：18起涉食品安全重大犯罪案件被挂牌督办",
         "url": "https://www.court.gov.cn/zixun/xiangqing/516951.html"
-      },
-      {
-        "type": "事件分析",
-        "title": "FOODICU分析：硫磺熏制、二氧化硫残留与跨产地排查",
-        "url": "#analysis-bamboo"
       }
     ]
   },
@@ -215,11 +200,6 @@
         "type": "媒体报道",
         "title": "界面新闻：网红保健品诺斐丽翻车",
         "url": "https://www.jiemian.com/article/14863610.html"
-      },
-      {
-        "type": "事件分析",
-        "title": "FOODICU分析：进口身份核验、原料准入与平台营销责任",
-        "url": "#analysis-supplement"
       }
     ]
   },
@@ -262,11 +242,6 @@
         "type": "媒体报道",
         "title": "澎湃新闻：广西河池一酸菜腌制点4人死亡中毒事故调查报告公布",
         "url": "https://www.thepaper.cn/newsDetail_forward_34079361"
-      },
-      {
-        "type": "事件分析",
-        "title": "FOODICU分析：食品加工场所有限空间安全与无证经营治理",
-        "url": "#analysis-pickle"
       }
     ]
   }
