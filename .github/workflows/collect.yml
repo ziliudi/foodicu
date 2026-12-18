@@ -9,7 +9,7 @@ on:
       - '.github/workflows/collect.yml'
   workflow_dispatch:
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "23 */8 * * *"
 
 permissions:
   contents: write
