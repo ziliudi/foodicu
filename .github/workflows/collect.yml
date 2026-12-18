@@ -6,6 +6,7 @@ on:
       - 'scripts/**'
       - 'tests/**'
       - 'requirements.txt'
+      - 'data/sources.json'
       - '.github/workflows/collect.yml'
   workflow_dispatch:
   schedule:
