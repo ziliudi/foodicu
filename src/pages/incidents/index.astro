@@ -7,10 +7,19 @@ import incidents from "../../../data/incidents.json";
   <h1>事件记录</h1>
   <p class="lede">按事件整理来自微博、抖音、传统新闻媒体及官方渠道的信息。网络爆料与已核实结论分开呈现。</p>
   <section class="section">
-    {incidents.length ? incidents.map((incident) => <article class="story">
-      <div class="meta"><span>{incident.status || "持续关注"}</span><span>{incident.updated_at || ""}</span></div>
-      <h3>{incident.title}</h3>
+    {incidents.length ? incidents.map((incident) => <article class="story" id={incident.id}>
+      <div class="meta"><span>{incident.status || "持续关注"}</span><span>{incident.updated_at || ""}</span><span>{incident.category || ""}</span></div>
+      <h2>{incident.title}</h2>
+      <p><strong>涉及地区：</strong>{incident.location}</p>
       <p>{incident.summary}</p>
-    </article>) : <div class="empty">目前还没有建立事件词条。事件关联功能将在下一阶段加入。</div>}
+      <h3>FOODICU 分析</h3>
+      <p>{incident.assessment}</p>
+      <h3>事件时间线</h3>
+      <ul>{(incident.timeline || []).map((item) => <li><strong>{item.date}</strong>：{item.event}</li>)}</ul>
+      <h3>报道与资料</h3>
+      <ul>{(incident.links || []).map((link) => <li><span>{link.type}：</span><a href={link.url} target="_blank" rel="noopener noreferrer">{link.title}</a></li>)}</ul>
+      <h3>待核实问题</h3>
+      <ul>{(incident.open_questions || []).map((item) => <li>{item}</li>)}</ul>
+    </article>) : <div class="empty">目前还没有建立事件词条。</div>}
   </section>
 </BaseLayout>
