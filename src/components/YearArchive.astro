@@ -50,7 +50,7 @@ const months = Object.entries(yearIncidents.reduce((groups, item) => { const dat
       const input = form.querySelector<HTMLInputElement>('input[name="year"]');
       const error = form.querySelector<HTMLElement>(".jump-error");
       const year = input?.value.trim() || "";
-      if (!/^\\d{4}$/.test(year)) { if (error) error.textContent = "请输入四位年份。"; return; }
+      if (!/^[0-9]{4}$/.test(year)) { if (error) error.textContent = "请输入四位年份。"; return; }
       if (!(form.dataset.years || "").split(",").includes(year)) { if (error) error.textContent = year + " 年暂无事件档案。"; return; }
       window.location.assign("/incidents/" + year + "/");
     });
