@@ -1,25 +1,102 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import incidents from "../../../data/incidents.json";
+
+const currentYear = new Date().getFullYear();
+const yearText = String(currentYear);
+const yearIncidents = incidents
+  .filter((incident) => String(incident.first_reported_at || incident.updated_at || "").slice(0, 4) === yearText)
+  .sort((a, b) => String(b.first_reported_at || "").localeCompare(String(a.first_reported_at || "")));
+
+const featuredIds = new Set([
+  "2026-harbin-diseased-pigs",
+  "2026-hebei-formaldehyde-cabbage",
+  "2026-sulfur-bamboo-shoots",
+  "2026-fujian-zhangzhou-medicated-yangmei"
+]);
+const featuredIncidents = yearIncidents.filter((incident) => featuredIds.has(incident.id));
+const monthlyGroups = Object.entries(yearIncidents.reduce((groups, incident) => {
+  const date = String(incident.first_reported_at || incident.updated_at || "");
+  const month = date.length >= 7 ? date.slice(5, 7) : "00";
+  if (!groups[month]) groups[month] = [];
+  groups[month].push(incident);
+  return groups;
+}, {} as Record<string, typeof yearIncidents>)).sort(([a], [b]) => b.localeCompare(a));
 ---
-<BaseLayout title="事件">
-  <div class="eyebrow">Incident tracker</div>
-  <h1>事件记录</h1>
-  <p class="lede">按事件整理来自微博、抖音、传统新闻媒体及官方渠道的信息。网络爆料与已核实结论分开呈现。</p>
+<BaseLayout title="年度食品安全事件">
+  <div class="eyebrow">Annual incident tracker</div>
+  <h1>{currentYear} 年食品安全事件</h1>
+  <p class="lede">按年度汇总重大食品安全事件。首页只呈现年度重点事件摘要；完整事件经过、报道链接、分析和后续进展按月份归档。</p>
+
   <section class="section">
-    {incidents.length ? incidents.map((incident) => <article class="story" id={incident.id}>
-      <div class="meta"><span>{incident.status || "持续关注"}</span><span>{incident.updated_at || ""}</span><span>{incident.category || ""}</span></div>
-      <h2>{incident.title}</h2>
-      <p><strong>涉及地区：</strong>{incident.location}</p>
-      <p>{incident.summary}</p>
-      <h3>FOODICU 分析</h3>
-      <p>{incident.assessment}</p>
-      <h3>事件时间线</h3>
-      <ul>{(incident.timeline || []).map((item) => <li><strong>{item.date}</strong>：{item.event}</li>)}</ul>
-      <h3>报道与资料</h3>
-      <ul>{(incident.links || []).map((link) => <li><span>{link.type}：</span><a href={link.url} target="_blank" rel="noopener noreferrer">{link.title}</a></li>)}</ul>
-      <h3>待核实问题</h3>
-      <ul>{(incident.open_questions || []).map((item) => <li>{item}</li>)}</ul>
-    </article>) : <div class="empty">目前还没有建立事件词条。</div>}
+    <div class="section-head">
+      <h2>年度重点事件</h2>
+      <span class="muted">共 {yearIncidents.length} 条事件档案</span>
+    </div>
+    {featuredIncidents.length ? <div class="featured-list">
+      {featuredIncidents.map((incident) => <article class="featured-item">
+        <div class="meta"><span>{incident.status || "持续追踪"}</span><span>{incident.first_reported_at || ""}</span><span>{incident.category || ""}</span></div>
+        <h3>{incident.title}</h3>
+        <p class="location">涉及地区：{incident.location}</p>
+        <p>{incident.summary}</p>
+      </article>)}
+    </div> : <div class="empty">今年暂未收录重点事件。</div>}
+  </section>
+
+  <section class="section archive-section" id="archive">
+    <details class="year-archive">
+      <summary>查看更多｜按月份查看 {currentYear} 年全部事件 <span class="muted">（{yearIncidents.length} 条）</span></summary>
+      {monthlyGroups.length ? <div class="month-list">
+        {monthlyGroups.map(([month, monthIncidents]) => <details class="month-group">
+          <summary>{month === "00" ? "日期待确认" : Number(month) + " 月"} <span class="muted">（{monthIncidents.length} 条事件）</span></summary>
+          <div class="month-events">
+            {monthIncidents.map((incident) => <details class="event-detail" id={incident.id}>
+              <summary>
+                <span class="event-date">{incident.first_reported_at || "日期待确认"}</span>
+                <strong>{incident.title}</strong>
+                <span class="event-status">{incident.status || "持续关注"}</span>
+              </summary>
+              <div class="event-body">
+                <p><strong>涉及地区：</strong>{incident.location}</p>
+                <p>{incident.summary}</p>
+                <h4>事件分析</h4>
+                <p>{incident.assessment}</p>
+                <h4>事件时间线</h4>
+                <ul>{(incident.timeline || []).map((item) => <li><strong>{item.date}</strong>：{item.event}</li>)}</ul>
+                <h4>报道与资料</h4>
+                <ul>{(incident.links || []).map((link) => <li><span>{link.type}：</span><a href={link.url} target="_blank" rel="noopener noreferrer">{link.title}</a></li>)}</ul>
+                <h4>待核实问题</h4>
+                <ul>{(incident.open_questions || []).map((item) => <li>{item}</li>)}</ul>
+              </div>
+            </details>)}
+          </div>
+        </details>)}
+      </div> : <p class="muted archive-empty">今年还没有逐月事件记录。</p>}
+    </details>
   </section>
 </BaseLayout>
+
+<style>
+  .featured-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 34px; }
+  .featured-item { padding:20px 0; border-top:1px solid #e3e5df; }
+  .featured-item h3 { margin:9px 0 8px; font-size:19px; line-height:1.5; }
+  .featured-item p { color:#656c65; font-size:14px; line-height:1.75; margin:6px 0; }
+  .featured-item .location { color:#858b84; font-size:12px; }
+  .year-archive, .month-group, .event-detail { border-top:1px solid #e3e5df; }
+  .year-archive > summary, .month-group > summary { cursor:pointer; padding:18px 0; font-weight:700; list-style-position:inside; }
+  .year-archive > summary { font-size:16px; }
+  .month-list { padding-left:12px; }
+  .month-group > summary { font-size:15px; }
+  .month-events { padding:0 0 12px 16px; }
+  .event-detail { padding:0 0 0 12px; }
+  .event-detail > summary { cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:14px 0; list-style-position:inside; }
+  .event-date, .event-status { color:#858b84; font-size:12px; font-weight:400; }
+  .event-detail > summary strong { font-size:14px; }
+  .event-body { padding:0 12px 18px 28px; color:#626862; font-size:14px; line-height:1.8; }
+  .event-body h4 { color:#202321; margin:18px 0 6px; font-size:14px; }
+  .event-body p { margin:8px 0; }
+  .event-body li { margin:6px 0; }
+  .event-body a { color:#a43a2e; text-decoration:underline; text-underline-offset:3px; }
+  .archive-empty { padding:8px 0 18px; }
+  @media (max-width:650px) { .featured-list { grid-template-columns:1fr; } .event-detail > summary { align-items:flex-start; } }
+</style>
