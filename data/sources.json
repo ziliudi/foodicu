@@ -10,9 +10,9 @@
       "name": "中国食品安全网",
       "platform": "traditional_news",
       "kind": "html",
-      "url": "https://www.cfsn.cn/",
+      "url": "https://www.cfsn.cn/article/",
       "enabled": false,
-      "notes": "Configure a specific listing page and selectors after validating its current structure."
+      "notes": "The article listing page is identified at /article/, but robots.txt and CSS selectors have not yet been verified; keep disabled until both are checked."
     },
     {
       "id": "weibo",
