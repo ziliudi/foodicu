@@ -176,6 +176,51 @@
       "feed_url": "https://rsshub.app/zhihu/hotlist",
       "enabled": true,
       "notes": "知乎热榜作为社区讨论线索，独立标记为分析内容，不作为事实确认。知乎反爬严格，公共实例可能失效。"
+    },
+    {
+      "id": "rsshub-21caijing-prepared-food",
+      "name": "南方财经·链上预制菜报道（RSSHub）",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/21caijing/channel/%E9%93%BE%E4%B8%8A%E9%A2%84%E5%88%B6%E8%8F%9C/%E6%8A%A5%E9%81%93",
+      "enabled": true,
+      "notes": "RSSHub 文档列出的 21 财经链上预制菜报道栏目；重点覆盖预制菜产业动态，按食品安全关键词筛选。运行可用性待 Actions 验证。"
+    },
+    {
+      "id": "rsshub-cbpanet-industry",
+      "name": "中国豆制品网·行业资讯（RSSHub）",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/cbpanet/dzp_news/2/11",
+      "enabled": true,
+      "notes": "RSSHub 官方路由文档标记测试通过；豆制品行业资讯。按食品安全规则筛选。"
+    },
+    {
+      "id": "rsshub-cbpanet-standards",
+      "name": "中国豆制品网·法规标准（RSSHub）",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/cbpanet/dzp_news/4/15",
+      "enabled": true,
+      "notes": "RSSHub 官方路由文档标记测试通过；豆制品法规资讯。按食品安全规则筛选。"
+    },
+    {
+      "id": "rsshub-ccfa-industry",
+      "name": "中国连锁经营协会·行业动态（RSSHub）",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/ccfa/2",
+      "enabled": true,
+      "notes": "RSSHub 官方路由文档标记测试通过；用于发现连锁餐饮、零售食品企业相关动态。按食品安全规则筛选。"
+    },
+    {
+      "id": "rsshub-ccfa-policy",
+      "name": "中国连锁经营协会·政策报告标准（RSSHub）",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://rsshub.app/ccfa/33",
+      "enabled": true,
+      "notes": "RSSHub 官方路由文档标记测试通过；行业政策、报告和标准线索。按食品安全规则筛选。"
     }
   ]
 }
