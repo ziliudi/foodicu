@@ -1,56 +1,55 @@
 # FOODICU
 
-Food safety information monitoring and incident memory.
+食品安全信息监测与事件追踪。
 
-FOODICU focuses on four information categories:
+FOODICU 面向中文用户，优先收集中文食品安全新闻和公开信息，记录事件线索、媒体报道及其关联关系。
 
-1. **Weibo** — public text clues and statements, when permitted access is available.
-2. **Douyin** — text metadata and event clues only, when permitted access is available; no video processing.
-3. **Traditional newsrooms** — reporting and follow-up coverage.
-4. **Zhihu** — deeper analysis and expert/community discussion, kept distinct from factual reporting.
+## 信息来源范围
 
-We intentionally do **not** collect Xiaohongshu, Bilibili, WeChat Official Accounts or Kuaishou.
+1. **微博**：公开文字线索和声明，须通过合规授权渠道接入。
+2. **抖音**：仅文字元数据和事件线索，须通过合规渠道接入；不处理视频。
+3. **传统新闻网站**：中文新闻媒体及食品安全专业媒体。
+4. **知乎**：独立分析内容，与事实报道分开呈现。
 
-## Principles
+不采集小红书、哔哩哔哩、微信公众号、快手。
 
-- No paid AI API is required. The initial collector uses deterministic rules.
-- Preserve links, titles, dates, source identity, short summaries and relationships between reports.
-- Do not treat a viral post, an allegation, or a Zhihu opinion as an established fact.
-- Separate user claims, newsroom reporting, official statements and analysis.
-- Respect platform terms, robots.txt, rate limits, access controls and copyright. Use official or authorized APIs where required; do not bypass login, CAPTCHA or anti-bot controls.
-- No video collection, downloading, storage, playback, parsing, screenshots, transcoding or OCR.
-- FOODICU is an index and synthesis product, not a mirror of entire webpages or media files.
+## 当前自动采集源
 
-## Current automatic sources
+- 中国新闻网：生活、社会、健康、即时新闻、要闻导读、国内新闻 RSS。
+- 中国新闻网 RSS 仅保留命中中文食品安全关键词的条目。
+- 中国食品安全网暂时停用：运行环境无法验证 robots.txt，遵循 fail-closed 规则，不绕过限制。
+- 微博、抖音、知乎待合规 API 或授权数据源接入。
 
-- China News Service Life and Society RSS feeds.
-- Food Safety News RSS.
-- Food Safety Magazine RSS.
-- China Food Safety Network is listed but temporarily disabled because the scheduled runner cannot verify its robots.txt; it will only be re-enabled when access permission can be verified.
-- All enabled sources are checked against robots.txt at runtime. A source is skipped if permission cannot be verified.
-- Weibo, Douyin and Zhihu adapters remain disabled until permitted API/provider access is available.
+## 原则
 
-## Stack
+- 面向中文读者，默认不采集英文媒体内容。
+- 不使用付费 AI API，初期采用 Python 规则分类和去重。
+- 保存标题、原始链接、来源、发布时间、发现时间、短摘要和事件关联。
+- 爆料、媒体报道、企业回应、官方确认和知乎分析分别标注，不把未经核实的爆料当作事实。
+- 不镜像全文，不下载或保存图片、音频、视频；不播放、解析、截图、转码或 OCR 视频。
+- 遵守 robots.txt、平台条款、访问控制、频率限制和版权要求。
 
-- Astro static site
-- Python collection and normalization
-- JSON data for the initial version
-- GitHub Actions for scheduled collection every eight hours
-- Cloudflare Pages for hosting
+## 技术栈
 
-## Development
+- Astro 静态网站
+- Python 采集与规范化
+- JSON 初始数据存储
+- GitHub Actions 每 8 小时自动采集
+- Cloudflare Pages 托管
+
+## 本地运行
 
     npm install
     npm run dev
 
-Run the collector locally:
+运行采集器：
 
     python -m pip install -r requirements.txt
     python -m unittest discover -s tests -v
     python scripts/collect.py
 
-## Data
+## 数据文件
 
-- data/news.json — normalized source records
-- data/incidents.json — incident groupings
-- data/sources.json — source registry and collection configuration
+- data/news.json：规范化新闻记录
+- data/incidents.json：事件分组
+- data/sources.json：信息源配置
