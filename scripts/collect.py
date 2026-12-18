@@ -175,6 +175,7 @@ def collect_feed(source: dict) -> list[dict]:
         response = session.get(feed_url, timeout=TIMEOUT)
         response.raise_for_status()
         parsed = feedparser.parse(response.content)
+        print(f"[feed] {source.get('id')}: HTTP {response.status_code}, {len(parsed.entries)} entries, content-type={response.headers.get('Content-Type', 'unknown')}, bozo={bool(parsed.bozo)}")
     except requests.RequestException as exc:
         print(f"[error] feed {feed_url}: {exc}", file=sys.stderr)
         return []
