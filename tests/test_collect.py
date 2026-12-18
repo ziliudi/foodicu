@@ -16,6 +16,13 @@ class CollectorTests(unittest.TestCase):
         self.assertIsNone(make_record(source, "天气预报", "https://example.com/a"))
         self.assertIsNotNone(make_record(source, "食品安全抽检通报", "https://example.com/b"))
 
+    def test_english_food_safety_keywords_are_detected(self):
+        source = {"id": "international", "platform": "traditional_news"}
+        record = make_record(source, "Salmonella outbreak prompts food recall", "https://example.com/a")
+        self.assertIsNotNone(record)
+        self.assertIn("食源性疾病", record["topic_tags"])
+        self.assertIn("污染与致病菌", record["topic_tags"])
+
     def test_platform_evidence_labels_are_distinct(self):
         self.assertEqual(classify_record("zhihu", "食品安全分析", "")[:2],
                          ("analysis", "expert_or_community_analysis"))
