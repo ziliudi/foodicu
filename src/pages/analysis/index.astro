@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import news from "../../../data/news.json";
+const items = news.filter((item) => item.platform === "zhihu" || item.content_type === "analysis");
+---
+<BaseLayout title="深度分析">
+  <div class="eyebrow">Research & perspectives</div>
+  <h1>深度分析</h1>
+  <p class="lede">重点发现知乎上的专业讨论、行业观察和长篇分析。知乎内容用于理解背景与观点，不单独作为事实认定依据。</p>
+  <section class="section">
+    {items.length ? items.map((item) => <article class="story">
+      <div class="meta"><span>知乎 / 分析</span><span>{item.published_at || "时间未知"}</span></div>
+      <h3><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a></h3>
+      {item.summary && <p>{item.summary}</p>}
+    </article>) : <div class="empty">尚无知乎分析记录。知乎来源接入后，分析内容会单独呈现。</div>}
+  </section>
+</BaseLayout>
