@@ -23,6 +23,12 @@ class CollectorTests(unittest.TestCase):
         self.assertIn("抽检与召回", record["topic_tags"])
         self.assertIn("致病菌与食源性疾病", record["topic_tags"])
 
+    def test_specialist_chinese_food_news_uses_food_headline_filter(self):
+        specialist = {"id": "cnfood-home", "platform": "traditional_news"}
+        general = {"id": "chinanews-life", "platform": "traditional_news"}
+        self.assertIsNotNone(make_record(specialist, "食品产业质量观察", "https://example.com/a"))
+        self.assertIsNone(make_record(general, "食品产业质量观察", "https://example.com/b"))
+
     def test_platform_evidence_labels_are_distinct(self):
         self.assertEqual(classify_record("zhihu", "食品安全分析", "")[:2],
                          ("analysis", "expert_or_community_analysis"))
