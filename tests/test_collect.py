@@ -35,6 +35,7 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(is_food_safety_item(source, "学校食堂开展专项检查", "发现食品安全隐患"))
         self.assertTrue(is_food_safety_item(source, "肉制品检出兽药残留", ""))
         self.assertFalse(is_food_safety_item(source, "食品产业发展论坛举行", ""))
+        self.assertFalse(is_food_safety_item(source, "我国不断提升农业综合产能和质量效益", "保障粮食和重要农产品稳定安全供给"))
         self.assertFalse(is_food_safety_item(source, "暴雨天气预警", ""))
 
     def test_platform_evidence_labels_are_distinct(self):
