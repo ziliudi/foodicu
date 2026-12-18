@@ -1,0 +1,61 @@
+---
+import incidents from "../../data/incidents.json";
+interface Props { year: number; currentYear: number; availableYears: number[] }
+const { year, currentYear, availableYears } = Astro.props;
+const yearText = String(year);
+const yearIncidents = incidents.filter((item) => String(item.first_reported_at || item.updated_at || "").slice(0, 4) === yearText).sort((a, b) => String(b.first_reported_at || "").localeCompare(String(a.first_reported_at || "")));
+const featuredIds = new Set(["2026-harbin-diseased-pigs","2026-hebei-formaldehyde-cabbage","2026-sulfur-bamboo-shoots","2026-fujian-zhangzhou-medicated-yangmei","2026-shuanghui-lincomycin-pork"]);
+const featured = yearIncidents.filter((item) => item.featured || (year === 2026 && featuredIds.has(item.id)));
+const months = Object.entries(yearIncidents.reduce((groups, item) => { const date=String(item.first_reported_at || item.updated_at || ""); const month=date.length>=7?date.slice(5,7):"00"; (groups[month] ||= []).push(item); return groups; }, {} as Record<string, typeof yearIncidents>)).sort(([a],[b]) => b.localeCompare(a));
+---
+<div class="eyebrow">年度事件档案</div>
+<h1>{year} 年食品安全事件</h1>
+<form class="year-jump" data-years={availableYears.join(",")}>
+  <label for="incident-year">输入年份</label>
+  <input id="incident-year" name="year" type="number" min="2000" max={currentYear + 1} value={year} required />
+  <button type="submit">跳转</button>
+  <span class="muted">已有档案年份：{availableYears.join("、")}</span>
+  <span class="jump-error" role="status" aria-live="polite"></span>
+</form>
+<p class="lede">按年度汇总重大食品安全事件。年度重点事件优先展示；完整事件经过、报道链接、分析和后续进展按月份归档。</p>
+<section class="section">
+  <div class="section-head"><h2>年度重点事件</h2><span class="muted">共 {yearIncidents.length} 条事件档案</span></div>
+  {featured.length ? <div class="featured-list">{featured.map((item) => <article class="featured-item">
+    <div class="meta"><span>{item.status || "持续追踪"}</span><span>{item.first_reported_at || ""}</span><span>{item.category || ""}</span></div>
+    <h3>{item.title}</h3><p class="location">涉及地区：{item.location}</p><p>{item.summary}</p>
+  </article>)}</div> : <div class="empty">该年度暂未标记重点事件。</div>}
+</section>
+<section class="section archive-section">
+  <details class="year-archive" open>
+    <summary>按月份查看 {year} 年全部事件 <span class="muted">（{yearIncidents.length} 条）</span></summary>
+    {months.length ? <div class="month-list">{months.map(([month, items]) => <details class="month-group">
+      <summary>{month==="00"?"日期待确认":Number(month)+" 月"} <span class="muted">（{items.length} 条事件）</span></summary>
+      <div class="month-events">{items.map((item) => <details class="event-detail" id={item.id}>
+        <summary><span class="event-date">{item.first_reported_at || "日期待确认"}</span><strong>{item.title}</strong><span class="event-status">{item.status || "持续关注"}</span></summary>
+        <div class="event-body">
+          <p><strong>涉及地区：</strong>{item.location}</p><p>{item.summary}</p>
+          <h4>事件分析</h4><p>{item.assessment}</p>
+          <h4>事件时间线</h4><ul>{(item.timeline || []).map((entry) => <li><strong>{entry.date}</strong>：{entry.event}</li>)}</ul>
+          <h4>报道与资料</h4><ul>{(item.links || []).map((entry) => <li><span>{entry.type}：</span><a href={entry.url} target="_blank" rel="noopener noreferrer">{entry.title}</a></li>)}</ul>
+          <h4>待核实问题</h4><ul>{(item.open_questions || []).map((entry) => <li>{entry}</li>)}</ul>
+        </div>
+      </details>)}</div>
+    </details>)}</div> : <p class="muted archive-empty">该年度还没有逐月事件记录。</p>}
+  </details>
+</section>
+<script>
+  document.querySelectorAll<HTMLFormElement>(".year-jump").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = form.querySelector<HTMLInputElement>('input[name="year"]');
+      const error = form.querySelector<HTMLElement>(".jump-error");
+      const year = input?.value.trim() || "";
+      if (!/^\\d{4}$/.test(year)) { if (error) error.textContent = "请输入四位年份。"; return; }
+      if (!(form.dataset.years || "").split(",").includes(year)) { if (error) error.textContent = year + " 年暂无事件档案。"; return; }
+      window.location.assign("/incidents/" + year + "/");
+    });
+  });
+</script>
+<style>
+.year-jump{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 30px}.year-jump label{font-size:14px;font-weight:600}.year-jump input{width:112px;padding:9px 10px;border:1px solid #d8ddd5;border-radius:6px;font:inherit}.year-jump button{padding:9px 18px;border:0;border-radius:6px;background:#263c32;color:#fff;font:inherit;cursor:pointer}.jump-error{flex-basis:100%;color:#a43a2e;font-size:13px}.featured-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px}.featured-item{padding:20px 0;border-top:1px solid #e3e5df}.featured-item h3{margin:9px 0 8px;font-size:19px;line-height:1.5}.featured-item p{color:#656c65;font-size:14px;line-height:1.75;margin:6px 0}.featured-item .location{color:#858b84;font-size:12px}.year-archive,.month-group,.event-detail{border-top:1px solid #e3e5df}.year-archive>summary,.month-group>summary{cursor:pointer;padding:18px 0;font-weight:700;list-style-position:inside}.year-archive>summary{font-size:16px}.month-list{padding-left:12px}.month-group>summary{font-size:15px}.month-events{padding:0 0 12px 16px}.event-detail{padding:0 0 0 12px}.event-detail>summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 0;list-style-position:inside}.event-date,.event-status{color:#858b84;font-size:12px;font-weight:400}.event-detail>summary strong{font-size:14px}.event-body{padding:0 12px 18px 28px;color:#626862;font-size:14px;line-height:1.8}.event-body h4{color:#202321;margin:18px 0 6px;font-size:14px}.event-body p{margin:8px 0}.event-body li{margin:6px 0}.event-body a{color:#a43a2e;text-decoration:underline;text-underline-offset:3px}.archive-empty{padding:8px 0 18px}@media(max-width:650px){.featured-list{grid-template-columns:1fr}.event-detail>summary{align-items:flex-start}}
+</style>
