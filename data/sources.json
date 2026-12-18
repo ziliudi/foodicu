@@ -22,7 +22,7 @@
       "kind": "html_links",
       "url": "https://www.cfsn.cn/",
       "enabled": false,
-      "notes": "Temporarily disabled: robots.txt could not be retrieved by the scheduled runner, so the fail-closed collector skips this source. Re-enable only after the publisher's access policy can be verified."
+      "notes": "暂时停用：GitHub Actions 运行环境无法验证该站 robots.txt，采集器按 fail-closed 规则跳过。只有确认允许访问后才重新启用。"
     },
     {
       "id": "chinanews-life",
@@ -70,22 +70,40 @@
       "notes": "Awaiting an authorized API or appropriately licensed provider. Keep analysis distinct from factual reporting."
     },
     {
-      "id": "food-safety-news",
-      "name": "Food Safety News",
+      "id": "chinanews-health",
+      "name": "中国新闻网·健康 RSS",
       "platform": "traditional_news",
       "kind": "rss",
-      "feed_url": "https://www.foodsafetynews.com/feed/",
+      "feed_url": "https://www.chinanews.com.cn/rss/jk.xml",
       "enabled": true,
-      "notes": "Specialist food-safety newsroom RSS feed. Runtime robots.txt check applies; English food-safety keyword matching enabled."
+      "notes": "中新网官方 RSS 目录列出的健康频道。只保留食品安全关键词命中条目。"
     },
     {
-      "id": "food-safety-magazine",
-      "name": "Food Safety Magazine",
+      "id": "chinanews-breaking",
+      "name": "中国新闻网·即时新闻 RSS",
       "platform": "traditional_news",
       "kind": "rss",
-      "feed_url": "https://www.food-safety.com/rss/articles",
+      "feed_url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
       "enabled": true,
-      "notes": "Specialist food-safety publication RSS feed. Runtime robots.txt check applies; English food-safety keyword matching enabled."
+      "notes": "中新网官方 RSS 目录列出的即时新闻频道。只保留食品安全关键词命中条目。"
+    },
+    {
+      "id": "chinanews-top",
+      "name": "中国新闻网·要闻导读 RSS",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://www.chinanews.com.cn/rss/importnews.xml",
+      "enabled": true,
+      "notes": "中新网官方 RSS 目录列出的要闻频道。只保留食品安全关键词命中条目。"
+    },
+    {
+      "id": "chinanews-domestic",
+      "name": "中国新闻网·国内新闻 RSS",
+      "platform": "traditional_news",
+      "kind": "rss",
+      "feed_url": "https://www.chinanews.com.cn/rss/china.xml",
+      "enabled": true,
+      "notes": "中新网官方 RSS 目录列出的国内新闻频道。只保留食品安全关键词命中条目。"
     }
   ]
 }
