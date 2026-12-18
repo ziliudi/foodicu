@@ -1,38 +1,34 @@
-# Source setup
+# FOODICU 信息源配置
 
-FOODICU monitors four approved information categories: Weibo, Douyin, traditional news websites, and Zhihu (kept as a separate analysis stream). Xiaohongshu, Bilibili, WeChat Official Accounts and Kuaishou are excluded.
+FOODICU 面向中文用户，当前只将微博、抖音、传统新闻网站、知乎纳入信息来源范围。小红书、哔哩哔哩、微信公众号、快手明确排除。
 
-## Currently configured sources
+## 当前自动采集源
 
-- **China News Service (中国新闻网):** published Life and Society RSS feeds. These are broad feeds; FOODICU keeps only food-safety keyword matches.
-- **Food Safety News:** specialist English-language food-safety newsroom RSS.
-- **Food Safety Magazine:** specialist English-language food-safety publication RSS.
-- **China Food Safety Network (中国食品安全网):** temporarily disabled because the scheduled runner could not verify its robots.txt. Re-enable only after access permission can be verified.
-- **Weibo, Douyin and Zhihu:** disabled pending an official/authorized API or appropriately licensed provider. No login/CAPTCHA bypass or unauthorized scraping.
+中国新闻网官方 RSS 目录公开列出了以下频道：
+- 生活：https://www.chinanews.com.cn/rss/life.xml
+- 社会：https://www.chinanews.com.cn/rss/society.xml
+- 健康：https://www.chinanews.com.cn/rss/jk.xml
+- 即时新闻：https://www.chinanews.com.cn/rss/scroll-news.xml
+- 要闻导读：https://www.chinanews.com.cn/rss/importnews.xml
+- 国内新闻：https://www.chinanews.com.cn/rss/china.xml
 
-The live collector checks each enabled source's robots.txt before requesting its feed or listing page. If robots.txt cannot be retrieved or disallows the request, that source is skipped. A source being enabled in data/sources.json does not override this runtime check.
+采集器仅保留命中中文食品安全关键词的标题和摘要，不会把整条综合新闻流全部塞入数据库。
 
-## Collector behavior
+中国食品安全网是专业中文媒体，但当前 GitHub Actions 运行环境无法验证其 robots.txt，因此暂时停用。采集器采用 fail-closed：无法验证许可时跳过，不绕过限制。
 
-- Supports RSS/Atom, configured public HTML listings, and same-site headline links from a public homepage.
-- Stores titles, original URLs, source identity, publication/discovery timestamps, short summaries where provided, evidence labels and topic tags.
-- Uses Chinese and English food-safety keywords.
-- Does not mirror full pages, fetch linked article pages, download or store images/media, or process videos.
-- Uses a descriptive User-Agent, request timeout, robots cache, request delay and per-source item limit.
+微博、抖音和知乎待官方/授权 API 或合规数据服务接入。抖音只允许文字元数据和事件线索，不采集、下载、保存、归档、播放、解析、截图、转码或 OCR 视频。
 
-## Editorial evidence labels
+## 保存范围
 
-- eyewitness_or_user_claim: social-media posts; allegations are not confirmed facts.
-- newsroom_report: traditional newsroom reporting.
-- expert_or_community_analysis: Zhihu analysis and discussion, not official confirmation.
+只保存标题、来源、原始 URL、发布时间、首次发现时间、短摘要、证据类型、主题标签和事件 ID。新记录默认标记为 unverified。不会镜像全文或保存媒体文件。
 
-Every new record starts with verification_status: "unverified". Topic tags are rule-based hints, not conclusions. Event association remains empty until review or clustering. Link status starts as unchecked; article URLs are not probed.
+## 证据分类
 
-## Weibo, Douyin and Zhihu
+- eyewitness_or_user_claim：社交平台用户线索，不等于事实确认。
+- newsroom_report：传统媒体报道。
+- expert_or_community_analysis：知乎分析，与新闻事实分开。
 
-These platforms remain disabled until an official/authorized API or a data provider with an appropriate license is available. Douyin is text metadata and event clues only if obtained through a permitted channel. FOODICU does not collect, download, save, archive, play, parse, screenshot, transcode or OCR videos.
-
-## Run and test locally
+## 运行与测试
 
     python -m pip install -r requirements.txt
     python -m unittest discover -s tests -v
