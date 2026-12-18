@@ -148,7 +148,12 @@ def make_record(source: dict, title: str, url: str, published: str = "",
     if not title or urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
         return None
     haystack = f"{title} {summary}".lower()
-    if not any(word.lower() in haystack for word in FOOD_KEYWORDS):
+    matched = any(word.lower() in haystack for word in FOOD_KEYWORDS)
+    # Dedicated food/quality news outlets can use the broader "食品" headline term;
+    # general news feeds retain the narrower keyword filter to avoid noise.
+    if source.get("id") in {"cqn-home", "cnfood-home"} and "食品" in haystack:
+        matched = True
+    if not matched:
         return None
 
     platform = source.get("platform", "traditional_news")
