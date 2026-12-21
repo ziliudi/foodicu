@@ -1,5 +1,123 @@
 [
   {
+    "id": "cqn-home-aa768093d131c12e",
+    "title": "市场监管总局发布食品销售连锁企业《食品安全风险管控清单》",
+    "url": "https://www.cqn.com.cn/zj/content/2026-12/21/content_9186115.htm",
+    "source_id": "cqn-home",
+    "source_name": "中国质量新闻网",
+    "platform": "traditional_news",
+    "content_type": "report",
+    "evidence_type": "newsroom_report",
+    "verification_status": "unverified",
+    "topic_tags": [],
+    "event_id": null,
+    "link_status": "unchecked",
+    "author": null,
+    "published_at": null,
+    "discovered_at": "2026-12-21T18:00:06+00:00",
+    "summary": null
+  },
+  {
+    "id": "cqn-home-8e915e0ad39bfca1",
+    "title": "河南省许昌市魏都区开展餐饮“食安+节粮”一体化联合行动",
+    "url": "https://www.cqn.com.cn/zj/content/2026-12/21/content_9186122.htm",
+    "source_id": "cqn-home",
+    "source_name": "中国质量新闻网",
+    "platform": "traditional_news",
+    "content_type": "report",
+    "evidence_type": "newsroom_report",
+    "verification_status": "unverified",
+    "topic_tags": [
+      "餐饮与外卖"
+    ],
+    "event_id": null,
+    "link_status": "unchecked",
+    "author": null,
+    "published_at": null,
+    "discovered_at": "2026-12-21T18:00:06+00:00",
+    "summary": null
+  },
+  {
+    "id": "cqn-home-651f6fcba5bdbf0e",
+    "title": "河北省邯郸市丛台区持续加大肉及肉制品抽检力度",
+    "url": "https://www.cqn.com.cn/zj/content/2026-12/21/content_9186083.htm",
+    "source_id": "cqn-home",
+    "source_name": "中国质量新闻网",
+    "platform": "traditional_news",
+    "content_type": "report",
+    "evidence_type": "newsroom_report",
+    "verification_status": "unverified",
+    "topic_tags": [
+      "抽检与召回"
+    ],
+    "event_id": null,
+    "link_status": "unchecked",
+    "author": null,
+    "published_at": null,
+    "discovered_at": "2026-12-21T18:00:06+00:00",
+    "summary": null
+  },
+  {
+    "id": "cqn-home-473eb0bdfd10cee6",
+    "title": "贵州省黔东南州市场监督管理局关于食品抽检情况的通告（2026年第7期）",
+    "url": "https://www.cqn.com.cn/ms/content/2026-12/21/content_9186095.htm",
+    "source_id": "cqn-home",
+    "source_name": "中国质量新闻网",
+    "platform": "traditional_news",
+    "content_type": "report",
+    "evidence_type": "newsroom_report",
+    "verification_status": "unverified",
+    "topic_tags": [
+      "抽检与召回"
+    ],
+    "event_id": null,
+    "link_status": "unchecked",
+    "author": null,
+    "published_at": null,
+    "discovered_at": "2026-12-21T18:00:06+00:00",
+    "summary": null
+  },
+  {
+    "id": "cqn-home-8464b18e21a071dd",
+    "title": "2026年广东省珠海市斗门区市场监管局食品安全抽检情况通报-第10期",
+    "url": "https://www.cqn.com.cn/ms/content/2026-12/21/content_9186093.htm",
+    "source_id": "cqn-home",
+    "source_name": "中国质量新闻网",
+    "platform": "traditional_news",
+    "content_type": "report",
+    "evidence_type": "newsroom_report",
+    "verification_status": "unverified",
+    "topic_tags": [
+      "抽检与召回"
+    ],
+    "event_id": null,
+    "link_status": "unchecked",
+    "author": null,
+    "published_at": null,
+    "discovered_at": "2026-12-21T18:00:06+00:00",
+    "summary": null
+  },
+  {
+    "id": "cqn-home-464ecfcdcd4fb95a",
+    "title": "广东省汕头市市场监督管理局2026年第十二期食品监督抽检信息",
+    "url": "https://www.cqn.com.cn/ms/content/2026-12/21/content_9186088.htm",
+    "source_id": "cqn-home",
+    "source_name": "中国质量新闻网",
+    "platform": "traditional_news",
+    "content_type": "report",
+    "evidence_type": "newsroom_report",
+    "verification_status": "unverified",
+    "topic_tags": [
+      "抽检与召回"
+    ],
+    "event_id": null,
+    "link_status": "unchecked",
+    "author": null,
+    "published_at": null,
+    "discovered_at": "2026-12-21T18:00:06+00:00",
+    "summary": null
+  },
+  {
     "id": "chinanews-society-f17f664faaea3228",
     "title": "为规范携宠消费服务 中消协等联合发出倡议",
     "url": "https://www.chinanews.com.cn/sh/2026/12-21/10752224.shtml",
