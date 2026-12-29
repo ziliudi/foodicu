@@ -1,5 +1,43 @@
 [
   {
+    "id": "chinanews-society-eb574b2941bb40e1",
+    "title": "化妆品标签新国标来了 “零致敏”“食品级”都是违规词",
+    "url": "https://www.chinanews.com.cn/sh/2026/12-29/10756484.shtml",
+    "source_id": "chinanews-society",
+    "source_name": "中国新闻网·社会 RSS",
+    "platform": "traditional_news",
+    "content_type": "report",
+    "evidence_type": "newsroom_report",
+    "verification_status": "unverified",
+    "topic_tags": [],
+    "event_id": null,
+    "link_status": "unchecked",
+    "author": null,
+    "published_at": "2026-12-29T03:46:42+00:00",
+    "discovered_at": "2026-12-29T07:26:09+00:00",
+    "summary": "国家药监局组织修订、国家标准委发布的化妆品通用标签强制性国家标准今天正式出台，将于2029年1月开始实施。新国标对化妆品标签提出哪些新要求？消费者如何看懂标签？美妆市场将迎来哪些改变？"
+  },
+  {
+    "id": "chinanews-top-1eb35b975098986b",
+    "title": "谁在为“幽灵外卖”开门？超40亿元罚单背后的产业链调查",
+    "url": "https://www.chinanews.com.cn/sh/2026/12-29/10756351.shtml",
+    "source_id": "chinanews-top",
+    "source_name": "中国新闻网·要闻导读 RSS",
+    "platform": "traditional_news",
+    "content_type": "report",
+    "evidence_type": "newsroom_report",
+    "verification_status": "unverified",
+    "topic_tags": [
+      "餐饮与外卖"
+    ],
+    "event_id": null,
+    "link_status": "unchecked",
+    "author": null,
+    "published_at": "2026-12-28T23:40:16+00:00",
+    "discovered_at": "2026-12-29T07:26:16+00:00",
+    "summary": "◆超40亿元巨额罚单撕开“幽灵外卖”的隐秘角落。从伪造证照到实地核查“查无此店”，乱象背后是平台审核体系存在多重漏洞。记者深入调查发现，审核外包、利益输送让风控防线异化为交易通道，内部人员甚至反向指导商家造假，不断冲击食品安全底线。"
+  },
+  {
     "id": "cqn-home-5d880df971214acb",
     "title": "市场监管总局部署开展元旦、春节期间食品安全“你点我检”活动",
     "url": "https://www.cqn.com.cn/zj/content/2026-12/28/content_9186686.htm",
